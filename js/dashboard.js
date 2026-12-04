@@ -39,6 +39,20 @@ export function renderDashboard() {
     </div>
   `;
 
+  // Last payout (newest is first in payoutHistory)
+  const lastPayout = Array.isArray(state.payoutHistory) ? state.payoutHistory[0] : null;
+  const lastPayoutEl = $('lastPayout');
+  if (lastPayout) {
+    const date = new Date(lastPayout.timestamp);
+    const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const timeStr = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    lastPayoutEl.innerHTML = `Last payout <span class="last-payout-date">${dateStr}</span> <span class="last-payout-ago">&middot; ${timeAgo(lastPayout.timestamp)}</span>`;
+    lastPayoutEl.title = `${dateStr}, ${timeStr} - ${money(lastPayout.totalCommission)} paid out`;
+  } else {
+    lastPayoutEl.textContent = 'No payouts yet';
+    lastPayoutEl.title = '';
+  }
+
   // Employee table
   const tbody = $('dashboardBody');
   tbody.innerHTML = '';

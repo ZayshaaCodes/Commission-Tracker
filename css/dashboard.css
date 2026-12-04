@@ -222,3 +222,10 @@ th.sortable.sorted {
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* Last payout note in the Employee Summary header */
+.last-payout {
+  align-self: center;
+  white-space: nowrap;
+}
+.last-payout .last-payout-date { color: #e0e0e0; font-weight: 600; }

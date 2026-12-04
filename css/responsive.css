@@ -26,6 +26,8 @@
   .metric-card { padding: 10px; min-width: 0; flex: 1 0 auto; }
   .metric-card .metric-value { font-size: clamp(14px, 4vw, 18px); }
 
+  .last-payout .last-payout-ago { display: none; }
+
   .dashboard-charts-row, .stats-charts-row { grid-template-columns: 1fr; }
 
   .timeline-chart { min-height: 80px; }
