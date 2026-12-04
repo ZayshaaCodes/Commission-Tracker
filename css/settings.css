@@ -198,3 +198,20 @@ tr.svc-drop-below td {
   opacity: 0.35;
   cursor: not-allowed;
 }
+
+/* Role drag-to-reorder */
+.role-row .role-drag-handle {
+  padding: 0 2px;
+}
+
+.role-row.role-dragging {
+  opacity: 0.4;
+}
+
+.role-row.role-drop-above {
+  box-shadow: 0 -2px 0 #60a5fa;
+}
+
+.role-row.role-drop-below {
+  box-shadow: 0 2px 0 #60a5fa;
+}

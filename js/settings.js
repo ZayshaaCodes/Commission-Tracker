@@ -68,7 +68,9 @@ export function renderSettings() {
   for (const role of state.roles) {
     const div = document.createElement('div');
     div.className = 'role-row';
+    div.dataset.roleRow = role.id;
     div.innerHTML = `
+      <span class="svc-drag-handle role-drag-handle" title="Drag to reorder">&#8942;&#8942;</span>
       <input class="role-color-input" type="color" value="${role.color}" data-role-color="${safeAttr(role.id)}" />
       <input class="role-name-input" value="${esc(role.name)}" data-role-name="${safeAttr(role.id)}" placeholder="Name" />
       <input class="role-pct-input" type="number" value="${role.commission}" data-role-pct="${safeAttr(role.id)}" placeholder="%" min="0" max="100" />
@@ -105,6 +107,60 @@ export function renderSettings() {
       flushSync();
     }
   };
+
+  // Drag-to-reorder roles (bind once). Role order drives the role dropdowns
+  // and the by-role sorting on the dashboard and employee list.
+  if (!rolesEl._dragBound) {
+    rolesEl._dragBound = true;
+    let dragRow = null;
+    const clearDropMarks = () => rolesEl.querySelectorAll('.role-drop-above,.role-drop-below')
+      .forEach(r => r.classList.remove('role-drop-above', 'role-drop-below'));
+    rolesEl.addEventListener('mousedown', (e) => {
+      const row = e.target.closest('[data-role-row]');
+      // Only the handle starts a drag, so text in the inputs stays selectable
+      if (row) row.draggable = !!e.target.closest('.role-drag-handle');
+    });
+    rolesEl.addEventListener('dragstart', (e) => {
+      const row = e.target.closest('[data-role-row]');
+      if (!row) { e.preventDefault(); return; }
+      dragRow = row;
+      row.classList.add('role-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    rolesEl.addEventListener('dragover', (e) => {
+      if (!dragRow) return;
+      e.preventDefault();
+      const row = e.target.closest('[data-role-row]');
+      if (!row || row === dragRow) return;
+      clearDropMarks();
+      const rect = row.getBoundingClientRect();
+      row.classList.add(e.clientY < rect.top + rect.height / 2 ? 'role-drop-above' : 'role-drop-below');
+    });
+    rolesEl.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const row = e.target.closest('[data-role-row]');
+      if (!row || !dragRow || row === dragRow) return;
+      const fromIdx = state.roles.findIndex(r => r.id === dragRow.dataset.roleRow);
+      if (fromIdx < 0) return;
+      const rect = row.getBoundingClientRect();
+      const above = e.clientY < rect.top + rect.height / 2;
+      const [moved] = state.roles.splice(fromIdx, 1);
+      const toIdx = state.roles.findIndex(r => r.id === row.dataset.roleRow);
+      if (toIdx < 0) { state.roles.splice(fromIdx, 0, moved); return; }
+      state.roles.splice(above ? toIdx : toIdx + 1, 0, moved);
+      saveState();
+      flushSync();
+      // Force the add-employee role dropdown to rebuild in the new order
+      const roleSelect = $('newEmpRole');
+      if (roleSelect) roleSelect.innerHTML = '';
+      render();
+    });
+    rolesEl.addEventListener('dragend', () => {
+      if (dragRow) { dragRow.classList.remove('role-dragging'); dragRow.draggable = false; }
+      dragRow = null;
+      clearDropMarks();
+    });
+  }
 
   // Services
   const svcEl = $('servicesEditor');
